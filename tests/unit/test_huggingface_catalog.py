@@ -138,7 +138,7 @@ class TestHuggingFaceCatalogProvider:
             registry = HuggingFaceCatalogProvider(tmp_path, RuntimeBackend.LLAMACPP)
 
             spec = registry.get(ModelRef.parse("lmstudio-community/Qwen2.5-Coder-7B-Instruct-GGUF"))
-            assert spec.backend_hints == [RuntimeBackend.LLAMACPP]
+            assert spec.backend_hints == (RuntimeBackend.LLAMACPP,)
 
     def test_falls_back_to_cache_when_offline(self, tmp_path: Path) -> None:
         with patch("modeldock.adapters.registry.huggingface_catalog.create_client") as mock_factory:

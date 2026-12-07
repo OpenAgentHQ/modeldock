@@ -90,13 +90,15 @@ class CachedCatalogRegistry(abc.ABC):
     def _build_index(self, models: List[Dict[str, Any]]) -> None:
         for raw in models:
             spec = self._to_spec(raw)
-            # Stamp provenance once, centrally, so every source gets it without
-            # each ``_to_spec`` re-implementing it.
+            # Stamp provenance once, centrally.
             if spec.source is None:
-                spec.source = self._source_name
+                spec = spec.model_copy(update={"source": self._source_name})
+
             self._specs[spec.name] = spec
+
             for alias in spec.aliases:
                 self._by_alias[alias.lower()] = spec.name
+
             self._by_alias[spec.name.lower()] = spec.name
 
     @abc.abstractmethod

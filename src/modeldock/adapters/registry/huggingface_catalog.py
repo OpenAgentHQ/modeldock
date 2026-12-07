@@ -174,12 +174,12 @@ class HuggingFaceCatalogProvider(CachedCatalogRegistry):
 
         return ModelSpec(
             name=repo_id,
-            aliases=[repo_id, short_name],
+            aliases=(repo_id, short_name),
             category=category,
-            capabilities=capabilities,
+            capabilities=tuple(capabilities),
             default_tag="latest",
             description=f"{repo_id} — GGUF model on the Hugging Face Hub.",
-            backend_hints=[self._backend],
+            backend_hints=(self._backend,),
         )
 
     # --- runtime-facing convenience ----------------------------------------
