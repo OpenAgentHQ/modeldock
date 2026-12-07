@@ -11,6 +11,9 @@ repos:
       - id: mypy
         files: ^src/
         pass_filenames: false
+        additional_dependencies:
+          - pydantic>=2.5
+          - typer>=0.12
         args:
           - --config-file=pyproject.toml
           - src

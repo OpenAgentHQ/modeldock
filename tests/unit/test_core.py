@@ -195,7 +195,7 @@ def test_manager_info_not_installed_reports_false(
     mgr = ModelManagerWithFakes(fake_runtime, fake_registry, fake_cache)
     info = mgr.info("llama3")
     assert info.installed is False
-    assert info.installed_tags == []
+    assert info.installed_tags == ()
 
 
 class ModelManagerWithFakes:

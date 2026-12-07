@@ -3,18 +3,21 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
-from modeldock.domain.alias import normalize_alias
+from modeldock.domain.alias import ModelAlias, normalize_alias
 from modeldock.domain.errors import AliasResolutionError
 from modeldock.domain.model import (
     Capability,
     Category,
-    ModelAlias,
+    ModelInfo,
     ModelRef,
     ModelSpec,
     ModelVariant,
     RuntimeBackend,
+    RuntimeStatus,
 )
+from modeldock.domain.source import SourceInfo, SourceTrust
 
 
 def test_capability_from_value_case_insensitive() -> None:
@@ -124,3 +127,83 @@ def test_alias_resolve_success(fake_registry: object) -> None:
 def test_alias_resolve_unknown_raises(fake_registry: object) -> None:
     with pytest.raises(AliasResolutionError):
         ModelAlias.resolve("does-not-exist", fake_registry)
+
+
+def test_model_ref_is_immutable() -> None:
+    ref = ModelRef.parse("llama3")
+
+    with pytest.raises(ValidationError):
+        ref.name = "changed"
+
+
+def test_model_variant_is_immutable() -> None:
+    variant = ModelVariant(tag="8b")
+
+    with pytest.raises(ValidationError):
+        variant.tag = "70b"
+
+
+def test_model_spec_collections_are_immutable() -> None:
+    spec = ModelSpec(
+        name="llama",
+        category=Category.CHAT,
+        aliases=["llama3"],
+    )
+
+    with pytest.raises(AttributeError):
+        spec.aliases.append("new-alias")
+
+
+def test_model_info_is_immutable() -> None:
+    info = ModelInfo.from_ref(ModelRef.parse("llama3"), ["latest"])
+
+    with pytest.raises(ValidationError):
+        info.name = "changed"
+
+
+def test_model_info_collections_are_immutable() -> None:
+    info = ModelInfo.from_ref(ModelRef.parse("llama3"), ["latest"])
+
+    with pytest.raises(AttributeError):
+        info.installed_tags.append("8b")
+
+    with pytest.raises(AttributeError):
+        info.capabilities.append(Capability.EMBED)
+
+
+def test_runtime_status_is_immutable() -> None:
+    status = RuntimeStatus(backend=RuntimeBackend.OLLAMA)
+
+    with pytest.raises(ValidationError):
+        status.available = True
+
+
+def test_runtime_status_loaded_models_are_immutable() -> None:
+    status = RuntimeStatus(
+        backend=RuntimeBackend.OLLAMA,
+        loaded_models=["llama3:8b"],
+    )
+
+    with pytest.raises(AttributeError):
+        status.loaded_models.append("mistral")
+
+
+def test_source_info_is_immutable() -> None:
+    info = SourceInfo(
+        name="Ollama Official",
+        trust=SourceTrust.OFFICIAL,
+        live=True,
+    )
+
+    with pytest.raises(ValidationError):
+        info.name = "Changed"
+
+
+def test_model_spec_is_immutable() -> None:
+    spec = ModelSpec(
+        name="llama",
+        category=Category.CHAT,
+    )
+
+    with pytest.raises(ValidationError):
+        spec.name = "changed"

@@ -78,7 +78,7 @@ class BundledRegistry:
         for raw in _load_catalog():
             spec = self._to_spec(raw)
             if spec.source is None:
-                spec.source = BUNDLED
+                spec = spec.model_copy(update={"source": BUNDLED})
             self._specs[spec.name] = spec
             for alias in spec.aliases:
                 self._by_alias[alias.lower()] = spec.name
