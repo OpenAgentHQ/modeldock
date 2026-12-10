@@ -107,6 +107,26 @@ class AliasResolutionError(ModelDockError):
         super().__init__(f"Alias resolution error: {message}")
 
 
+class AliasCollisionError(AliasResolutionError):
+    """Two models claim the same alias, so the later claim was rejected.
+
+    Registries report this message as a warning and keep the first mapping:
+    one duplicate alias in a catalogue must not make every other model
+    unresolvable. Callers validating their own catalogue can raise it to
+    refuse the ambiguity outright.
+    """
+
+    def __init__(self, alias: str, owner: str, rejected: str) -> None:
+        super().__init__(
+            f"alias '{alias}' already resolves to model '{owner}'; "
+            f"the duplicate alias on model '{rejected}' was ignored. "
+            f"Rename one of the aliases so both models stay addressable."
+        )
+        self.alias = alias
+        self.owner = owner
+        self.rejected = rejected
+
+
 __all__ = [
     "ModelDockError",
     "RuntimeUnavailableError",
@@ -117,4 +137,5 @@ __all__ = [
     "ConfigError",
     "ExecutionPolicyError",
     "AliasResolutionError",
+    "AliasCollisionError",
 ]

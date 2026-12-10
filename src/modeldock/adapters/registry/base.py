@@ -15,8 +15,10 @@ import abc
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from modeldock.adapters.registry.aliases import warn_alias_collisions
 from modeldock.common.errors import ModelNotFoundError
 from modeldock.common.logging import get_logger
+from modeldock.domain.alias import AliasIndex
 from modeldock.domain.model import (
     Capability,
     Category,
@@ -88,16 +90,19 @@ class CachedCatalogRegistry(abc.ABC):
         return len(self._specs)
 
     def _build_index(self, models: List[Dict[str, Any]]) -> None:
+        specs: List[ModelSpec] = []
         for raw in models:
             spec = self._to_spec(raw)
             # Stamp provenance once, centrally, so every source gets it without
             # each ``_to_spec`` re-implementing it.
             if spec.source is None:
                 spec.source = self._source_name
+            specs.append(spec)
+        index = AliasIndex.build(specs)
+        for spec in specs:
             self._specs[spec.name] = spec
-            for alias in spec.aliases:
-                self._by_alias[alias.lower()] = spec.name
-            self._by_alias[spec.name.lower()] = spec.name
+        self._by_alias = index.as_dict()
+        warn_alias_collisions(self._logger, index.collisions)
 
     @abc.abstractmethod
     def _fetch_from_network(self) -> Optional[List[Dict[str, Any]]]:

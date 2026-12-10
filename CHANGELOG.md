@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- Registry alias collision detection (issue #80) — when two catalog entries
+  claim the same alias, loading reports the duplicate alias and keeps the first
+  mapping, so resolution stays deterministic instead of the last entry silently
+  shadowing the other. The new typed `AliasCollisionError` carries the
+  actionable message.
+
 - CI secret scanning (`.github/workflows/check.yml`) — a `secret-scan` job
   runs gitleaks and TruffleHog over the full git history on every push, pull
   request, and the weekly schedule, so committed secrets are caught in CI

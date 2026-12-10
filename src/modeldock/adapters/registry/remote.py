@@ -20,12 +20,14 @@ from urllib.parse import urlparse
 
 import httpx
 
+from modeldock.adapters.registry.aliases import warn_alias_collisions
 from modeldock.adapters.registry.base import CachedCatalogRegistry
 from modeldock.adapters.registry.bundled import BundledRegistry, catalog_entry_to_spec
 from modeldock.common.catalog_cache import load_catalog_cache, save_catalog_cache
 from modeldock.common.errors import ConfigError
 from modeldock.common.http import create_client
 from modeldock.common.platform import default_cache_dir
+from modeldock.domain.alias import AliasIndex
 from modeldock.domain.model import ModelSpec
 from modeldock.domain.source import REMOTE, SourceInfo, SourceTrust
 
@@ -134,10 +136,14 @@ class RemoteRegistry(CachedCatalogRegistry):
 
         A single malformed remote entry is skipped with a warning instead of
         discarding the whole payload — one bad record in a community feed must
-        not cost users every other model in it.
+        not cost users every other model in it. Entries are keyed by
+        case-insensitive name, so a remote entry that differs from a bundled
+        one only in casing replaces it instead of leaving a stale duplicate
+        behind in ``list_all()``.
         """
+        specs_by_name: Dict[str, ModelSpec] = {}
         for spec in self._fallback.list_all():
-            self._index_spec(spec)
+            specs_by_name[spec.name.lower()] = spec
         indexed = 0
         for raw in models:
             try:
@@ -147,25 +153,16 @@ class RemoteRegistry(CachedCatalogRegistry):
                 continue
             if spec.source is None:
                 spec.source = self._source_name
-            self._index_spec(spec)
+            specs_by_name[spec.name.lower()] = spec
             indexed += 1
         self._remote_count = indexed
         self._remote_available = indexed > 0
-
-    def _index_spec(self, spec: ModelSpec) -> None:
-        """Add ``spec`` to the name/alias indexes, replacing any earlier entry.
-
-        Looking the previous entry up by lowercased name keeps a remote entry
-        that differs from a bundled one only in casing from leaving a stale
-        duplicate behind in ``list_all()``.
-        """
-        previous = self._by_alias.get(spec.name.lower())
-        if previous is not None and previous != spec.name:
-            self._specs.pop(previous, None)
-        self._specs[spec.name] = spec
-        for alias in spec.aliases:
-            self._by_alias[alias.lower()] = spec.name
-        self._by_alias[spec.name.lower()] = spec.name
+        specs = list(specs_by_name.values())
+        index = AliasIndex.build(specs)
+        for spec in specs:
+            self._specs[spec.name] = spec
+        self._by_alias = index.as_dict()
+        warn_alias_collisions(self._logger, index.collisions)
 
     def _fetch_from_network(self) -> Optional[List[Dict[str, Any]]]:
         """Fetch the remote catalog, writing it to the cache on success.
