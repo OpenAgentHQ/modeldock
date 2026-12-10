@@ -17,6 +17,7 @@ ModelDockError
 ├── CacheError                 # corrupt manifest, permission denied
 ├── ConfigError                # invalid setting
 └── AliasResolutionError       # alias could not be resolved
+    └── AliasCollisionError    # duplicate alias rejected; first mapping wins
 ```
 
 ---

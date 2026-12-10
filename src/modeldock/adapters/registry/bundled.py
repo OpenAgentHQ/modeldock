@@ -10,8 +10,10 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, cast
 
+from modeldock.adapters.registry.aliases import warn_alias_collisions
 from modeldock.common.errors import ModelNotFoundError
 from modeldock.common.logging import get_logger
+from modeldock.domain.alias import AliasIndex
 from modeldock.domain.model import (
     Capability,
     Category,
@@ -75,14 +77,17 @@ class BundledRegistry:
         self._index()
 
     def _index(self) -> None:
+        specs: List[ModelSpec] = []
         for raw in _load_catalog():
             spec = self._to_spec(raw)
             if spec.source is None:
                 spec.source = BUNDLED
+            specs.append(spec)
+        index = AliasIndex.build(specs)
+        for spec in specs:
             self._specs[spec.name] = spec
-            for alias in spec.aliases:
-                self._by_alias[alias.lower()] = spec.name
-            self._by_alias[spec.name.lower()] = spec.name
+        self._by_alias = index.as_dict()
+        warn_alias_collisions(self._logger, index.collisions)
 
     @staticmethod
     def _to_spec(raw: Dict[str, Any]) -> ModelSpec:
