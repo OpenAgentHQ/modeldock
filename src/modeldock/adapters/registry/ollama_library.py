@@ -232,12 +232,12 @@ class OllamaLibraryRegistry(CachedCatalogRegistry):
 
         return ModelSpec(
             name=name,
-            aliases=[name],
+            aliases=(name,),
             category=category,
-            capabilities=capabilities,
+            capabilities=tuple(capabilities),
             default_tag="latest",
             description=description,
-            backend_hints=[RuntimeBackend.OLLAMA],
+            backend_hints=(RuntimeBackend.OLLAMA,),
         )
 
 

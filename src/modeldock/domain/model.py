@@ -9,7 +9,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import TYPE_CHECKING, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict
 
 if TYPE_CHECKING:
     from modeldock.ports.registry import RegistryPort
@@ -91,6 +91,7 @@ class RuntimeBackend(str, Enum):
 class ModelVariant(BaseModel):
     """A specific tag/variant of a model (e.g. llama3:8b)."""
 
+    model_config = ConfigDict(frozen=True)
     tag: str
     download_url: Optional[str] = None
     sha256: Optional[str] = None
@@ -105,14 +106,15 @@ class ModelSpec(BaseModel):
     Pure data — no I/O. Resolved from a friendly alias via ``ModelAlias``.
     """
 
+    model_config = ConfigDict(frozen=True)
     name: str
-    aliases: List[str] = Field(default_factory=list)
+    aliases: tuple[str, ...] = ()
     category: Category
-    capabilities: List[Capability] = Field(default_factory=list)
+    capabilities: tuple[Capability, ...] = ()
     default_tag: str = "latest"
-    variants: List[ModelVariant] = Field(default_factory=list)
+    variants: tuple[ModelVariant, ...] = ()
     description: str = ""
-    backend_hints: List[RuntimeBackend] = Field(default_factory=list)
+    backend_hints: tuple[RuntimeBackend, ...] = ()
     #: Human-facing provenance label of the source this spec came from
     #: (e.g. "Ollama Official", "Hugging Face"). ``None`` when unknown, so a
     #: spec built from a bare local ref carries no false provenance. Stamped by
@@ -153,7 +155,7 @@ class ModelSpec(BaseModel):
             name=ref.name,
             default_tag=ref.tag,
             category=Category.CHAT,
-            capabilities=[Capability.CHAT],
+            capabilities=(Capability.CHAT,),
         )
 
 
@@ -165,31 +167,33 @@ class ModelInfo(BaseModel):
     convenience ``installed`` flag. Pure data — no I/O. See issue #10.
     """
 
+    model_config = ConfigDict(frozen=True)
+
     name: str
-    aliases: List[str] = Field(default_factory=list)
+    aliases: tuple[str, ...] = ()
     category: Category
-    capabilities: List[Capability] = Field(default_factory=list)
+    capabilities: tuple[Capability, ...] = ()
     default_tag: str = "latest"
-    variants: List[ModelVariant] = Field(default_factory=list)
+    variants: tuple[ModelVariant, ...] = ()
     description: str = ""
-    backend_hints: List[RuntimeBackend] = Field(default_factory=list)
+    backend_hints: tuple[RuntimeBackend, ...] = ()
     source: Optional[str] = None
-    installed_tags: List[str] = Field(default_factory=list)
+    installed_tags: tuple[str, ...] = ()
     installed: bool = False
 
     @classmethod
     def from_spec(cls, spec: ModelSpec, installed_tags: List[str]) -> ModelInfo:
         """Build a ``ModelInfo`` from a catalog spec and locally installed tags."""
-        tags = sorted(set(installed_tags))
+        tags = tuple(sorted(set(installed_tags)))
         return cls(
             name=spec.name,
-            aliases=list(spec.aliases),
+            aliases=spec.aliases,
             category=spec.category,
-            capabilities=list(spec.capabilities),
+            capabilities=spec.capabilities,
             default_tag=spec.default_tag,
-            variants=list(spec.variants),
+            variants=spec.variants,
             description=spec.description,
-            backend_hints=list(spec.backend_hints),
+            backend_hints=spec.backend_hints,
             source=spec.source,
             installed_tags=tags,
             installed=bool(tags),
@@ -202,12 +206,12 @@ class ModelInfo(BaseModel):
         Fallback used when a model is installed but absent from the bundled
         catalog, so ``info()`` still returns useful data instead of raising.
         """
-        tags = sorted(set(installed_tags))
+        tags = tuple(sorted(set(installed_tags)))
         return cls(
             name=ref.name,
             default_tag=ref.tag,
             category=Category.CHAT,
-            capabilities=[Capability.CHAT],
+            capabilities=(Capability.CHAT,),
             installed_tags=tags,
             installed=bool(tags),
         )
@@ -232,10 +236,11 @@ class RuntimeStatus(BaseModel):
     (e.g. Ollama ``ps`` VRAM usage). See issue #11.
     """
 
+    model_config = ConfigDict(frozen=True)
     backend: RuntimeBackend
     available: bool = False
     device: Device = Device.UNKNOWN
-    loaded_models: List[str] = Field(default_factory=list)
+    loaded_models: tuple[str, ...] = ()
     details: str = ""
 
     def __repr__(self) -> str:
@@ -245,6 +250,7 @@ class RuntimeStatus(BaseModel):
 class ModelRef(BaseModel):
     """A concrete reference to a model: name plus optional tag and backend."""
 
+    model_config = ConfigDict(frozen=True)
     name: str
     tag: str = "latest"
     backend: Optional[RuntimeBackend] = None

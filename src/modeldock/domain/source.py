@@ -13,7 +13,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from modeldock.domain.model import RuntimeBackend
 
@@ -50,6 +50,7 @@ class SourceInfo(BaseModel):
     from and whether a source is currently populated.
     """
 
+    model_config = ConfigDict(frozen=True)
     name: str
     trust: SourceTrust
     live: bool

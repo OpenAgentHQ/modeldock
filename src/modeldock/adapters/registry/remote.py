@@ -146,7 +146,7 @@ class RemoteRegistry(CachedCatalogRegistry):
                 self._logger.warning("Skipping malformed remote catalog entry (%s)", exc)
                 continue
             if spec.source is None:
-                spec.source = self._source_name
+                spec = spec.model_copy(update={"source": self._source_name})
             self._index_spec(spec)
             indexed += 1
         self._remote_count = indexed

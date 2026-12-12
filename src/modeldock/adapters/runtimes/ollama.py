@@ -148,8 +148,7 @@ class OllamaRuntime(BaseRuntime):
             name = self._parse_model_name(entry)
             if not name:
                 continue
-            ref = ModelRef.parse(name)
-            ref.backend = RuntimeBackend.OLLAMA
+            ref = ModelRef.parse(name, backend=RuntimeBackend.OLLAMA)
             refs.append(ref)
         return refs
 

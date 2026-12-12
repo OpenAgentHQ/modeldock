@@ -123,7 +123,7 @@ def test_info_falls_back_for_installed_uncatalogued_model() -> None:
     info = mgr.info("localmodel:latest")
     assert info.name == "localmodel"
     assert info.installed is True
-    assert info.installed_tags == ["latest"]
+    assert info.installed_tags == ("latest",)
 
 
 def test_info_unknown_not_installed_still_raises() -> None:
@@ -193,4 +193,4 @@ def test_info_surfaces_installed_tags_for_catalog_model() -> None:
     mgr = md.ModelManager(runtime=runtime, registry=FakeRegistry(), cache=FakeCache())
     info = mgr.info("llama3")
     assert info.installed is True
-    assert info.installed_tags == ["latest"]
+    assert info.installed_tags == ("latest",)
