@@ -227,6 +227,7 @@ llamacpp_gpu_layers = 35  # or -1 to offload all layers
 | [CONTEXT.md](CONTEXT.md) | Orientation hub |
 | [INSTRUCTIONS.md](INSTRUCTIONS.md) | How to work in this repo |
 | [RELEASE.md](RELEASE.md) | Release process |
+| [SDK Cookbook](docs/sdk-cookbook.md) | Practical Python SDK examples |
 
 ## Contributing
 
